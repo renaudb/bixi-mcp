@@ -15,9 +15,7 @@ A local (stdio) [MCP](https://modelcontextprotocol.io) server exposing the [BIXI
 
 ## Installation
 
-```bash
-pip install bixi-mcp
-```
+The server can be run directly with [`uvx`](https://docs.astral.sh/uv/guides/tools/) — no separate install step required.
 
 ## Configuration
 
@@ -29,7 +27,8 @@ Example configuration for an MCP client (e.g. Claude Desktop `claude_desktop_con
 {
   "mcpServers": {
     "bixi": {
-      "command": "bixi-mcp",
+      "command": "uvx",
+      "args": ["bixi-mcp"],
       "env": {
         "BIXI_USERNAME": "your-username",
         "BIXI_PASSWORD": "your-password"

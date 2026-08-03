@@ -18,6 +18,7 @@ classifiers = [
 dependencies = [
     "bixi-sdk",
     "mcp[cli]",
+    "pydantic",
 ]
 
 [project.scripts]

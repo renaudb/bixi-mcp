@@ -1,12 +1,35 @@
 import os
+from datetime import datetime
 
 from bixi import Bixi
 from bixi.bixi import BixiError
 from mcp.server import MCPServer
+from pydantic import BaseModel
 
 mcp = MCPServer("bixi-mcp")
 
 _bixi: Bixi | None = None
+
+
+class StationResult(BaseModel):
+    """A Bixi bike-share station."""
+
+    id: str
+    name: str
+    lat: float
+    lng: float
+
+
+class RideResult(BaseModel):
+    """A completed Bixi ride."""
+
+    id: str
+    start_time: datetime
+    end_time: datetime
+    price: float
+    duration_seconds: float
+    start_station_name: str
+    end_station_name: str
 
 
 def _client() -> Bixi:
@@ -30,17 +53,17 @@ def _client() -> Bixi:
 
 
 @mcp.tool()
-def list_stations() -> list[dict]:
+def list_stations() -> list[StationResult]:
     """List all Bixi stations currently in service.
 
     Returns:
         A list of stations, each with id, name, lat, and lng.
     """
-    return [{"id": s.id, "name": s.name, "lat": s.lat, "lng": s.lng} for s in _client().stations()]
+    return [StationResult(id=s.id, name=s.name, lat=s.lat, lng=s.lng) for s in _client().stations()]
 
 
 @mcp.tool()
-def list_rides(offset: int = 0) -> list[dict]:
+def list_rides(offset: int = 0) -> list[RideResult]:
     """List the current member's ride history.
 
     Args:
@@ -51,15 +74,15 @@ def list_rides(offset: int = 0) -> list[dict]:
         A list of rides, most recent first.
     """
     return [
-        {
-            "id": r.id,
-            "start_time": r.start_time.isoformat(),
-            "end_time": r.end_time.isoformat(),
-            "price": r.price,
-            "duration_seconds": r.duration.total_seconds(),
-            "start_station_name": r.start_station_name,
-            "end_station_name": r.end_station_name,
-        }
+        RideResult(
+            id=r.id,
+            start_time=r.start_time,
+            end_time=r.end_time,
+            price=r.price,
+            duration_seconds=r.duration.total_seconds(),
+            start_station_name=r.start_station_name,
+            end_station_name=r.end_station_name,
+        )
         for r in _client().rides(offset)
     ]
 

@@ -10,7 +10,7 @@ repos:
     rev: v1.1.411
     hooks:
       - id: pyright
-        additional_dependencies: ["bixi-sdk", "mcp[cli]"]
+        additional_dependencies: ["bixi-sdk", "mcp[cli]", "pydantic"]
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
